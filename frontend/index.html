@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title> 😶‍🌫️ Control Diario</title>
-  <link rel="stylesheet" href="style.css?v=29">
+  <link rel="stylesheet" href="style.css?v=51">
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 </head>
 
@@ -24,7 +24,6 @@
         <input type="password" id="password" placeholder="Ingresa tu contraseña" required>
 
         <button type="submit" class="login-btn">Ingresar</button>
-        <p class="login-help">Prueba: usuario / usuario123</p>
         <p id="loginError" class="login-error" aria-live="polite"></p>
         <button type="button" id="mostrarRecuperacion" class="text-link">¿Olvidaste tu contraseña?</button>
       </form>
@@ -40,11 +39,20 @@
         <label for="registroCorreo">Correo electrónico</label>
         <input type="email" id="registroCorreo" placeholder="nombre@correo.com" required>
 
+        <label for="registroRol">Rol</label>
+        <select id="registroRol" required>
+          <option value="" selected disabled>Selecciona un rol</option>
+          <option value="tecnico">Técnico</option>
+          <option value="supervisor">Supervisor</option>
+          <option value="administrador">Administrador</option>
+        </select>
+
         <label for="registroPassword">Contraseña</label>
-        <input type="password" id="registroPassword" placeholder="Crea una contraseña" minlength="6" required>
+        <input type="password" id="registroPassword" placeholder="Crea una contraseña segura" minlength="8" autocomplete="new-password" required>
+        <p class="form-description">Al menos 8 caracteres, con mayúscula, minúscula, número y símbolo.</p>
 
         <label for="confirmarPassword">Confirmar contraseña</label>
-        <input type="password" id="confirmarPassword" placeholder="Repite tu contraseña" minlength="6" required>
+        <input type="password" id="confirmarPassword" placeholder="Repite tu contraseña" minlength="8" autocomplete="new-password" required>
 
         <button type="submit" class="login-btn register-btn">Registrarme</button>
         <p id="registroError" class="login-error" aria-live="polite"></p>
@@ -58,10 +66,11 @@
         <input type="email" id="recuperacionCorreo" placeholder="nombre@correo.com" required>
 
         <label for="nuevaPassword">Nueva contraseña</label>
-        <input type="password" id="nuevaPassword" placeholder="Crea una nueva contraseña" minlength="6" required>
+        <input type="password" id="nuevaPassword" placeholder="Crea una contraseña segura" minlength="8" autocomplete="new-password" required>
+        <p class="form-description">Al menos 8 caracteres, con mayúscula, minúscula, número y símbolo.</p>
 
         <label for="confirmarNuevaPassword">Confirmar nueva contraseña</label>
-        <input type="password" id="confirmarNuevaPassword" placeholder="Repite tu contraseña" minlength="6" required>
+        <input type="password" id="confirmarNuevaPassword" placeholder="Repite tu contraseña" minlength="8" autocomplete="new-password" required>
 
         <button type="submit" class="login-btn recovery-btn">Actualizar contraseña</button>
         <p id="recuperacionError" class="login-error" aria-live="polite"></p>
@@ -71,7 +80,7 @@
   </div>
 
   <div class="app-layout hidden" id="appLayout">
-    <aside class="sidebar">
+    <aside class="sidebar" id="appSidebar">
       <div class="sidebar-logo">
         <h2>Control Diario</h2>
       </div>
@@ -101,7 +110,16 @@
       </div>
     </aside>
 
+    <button id="mobileMenuOverlay" class="mobile-menu-overlay" type="button" aria-label="Cerrar menú"></button>
+
     <main class="main-content">
+      <div class="mobile-app-bar">
+        <button id="mobileMenuToggle" class="mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="appSidebar">
+          ☰ Menú
+        </button>
+        <strong>Control Diario</strong>
+      </div>
+
       <section class="module-panel active" data-module-panel="dashboard">
         <div class="encabezado">
           <h1>🗓️ Control Diario</h1>
@@ -273,6 +291,11 @@
             <button type="button" id="limpiarFiltrosActividad">Limpiar filtros</button>
           </div>
           <ul id="lista"></ul>
+          <div id="paginacionActividades" class="paginacion-actividades" aria-label="Paginación de actividades">
+            <button type="button" id="paginaAnteriorActividades">Anterior</button>
+            <span id="estadoPaginacionActividades" aria-live="polite"></span>
+            <button type="button" id="paginaSiguienteActividades">Siguiente</button>
+          </div>
           <p id="sinResultadosActividades" class="sin-resultados hidden">No hay actividades que coincidan con los filtros.</p>
         </div>
       </section>
@@ -482,6 +505,7 @@
             </div>
             <button id="agregarProgramacion" type="button">➕ Agregar programación</button>
             <button id="cancelarEdicionProgramacion" class="cancelar-edicion hidden" type="button">Cancelar edición</button>
+            <p id="estadoProgramacionEdicion" class="estado-programacion-edicion" role="status" aria-live="polite"></p>
           </div>
         </div>
 
@@ -511,6 +535,15 @@
       <div>
         <h3>Mi perfil</h3>
         <p>Consulta tu información personal y laboral.</p>
+      </div>
+    </div>
+
+    <div class="perfil-avatar-config">
+      <div class="perfil-avatar-preview" id="perfilAvatarPreview" aria-hidden="true">U</div>
+      <div class="perfil-avatar-selector">
+        <strong>Tu avatar</strong>
+        <p>Elige una ilustración o una inicial y personaliza su color.</p>
+        <button id="cambiarAvatar" type="button">🎨 Cambiar avatar</button>
       </div>
     </div>
 
@@ -597,6 +630,7 @@
         <input id="confirmarContrasena" type="password" placeholder="Repite la nueva contraseña" minlength="8" autocomplete="new-password">
       </div>
     </div>
+    <p class="form-description">La nueva contraseña necesita mayúscula, minúscula, número y carácter especial.</p>
 
     <div class="config-opcion">
       <div>
@@ -816,9 +850,9 @@
             <div class="formulario-tecnico">
             <div class="campo-tecnico"><label for="usuarioNombre">Nombre de usuario</label><input id="usuarioNombre" type="text" required></div>
             <div class="campo-tecnico"><label for="usuarioCorreo">Correo</label><input id="usuarioCorreo" type="email" required></div>
-            <div class="campo-tecnico"><label for="usuarioRol">Rol</label><select id="usuarioRol"><option value="administrador">Administrador</option><option value="supervisor">Supervisor</option><option value="tecnico">Técnico</option></select></div>
-            <div class="campo-tecnico"><label for="usuarioEstado">Estado</label><select id="usuarioEstado"><option value="activo">Activo</option><option value="inactivo">Inactivo</option></select></div>
-            <div class="campo-tecnico"><label for="usuarioPassword">Contraseña inicial</label><input id="usuarioPassword" type="password" minlength="6"></div>
+            <div class="campo-tecnico"><label for="usuarioRol">Rol</label><select id="usuarioRol" required><option value="" selected disabled>Selecciona un rol</option><option value="tecnico">Técnico</option><option value="supervisor">Supervisor</option><option value="administrador">Administrador</option></select></div>
+            <div class="campo-tecnico"><label for="usuarioEstado">Estado</label><select id="usuarioEstado"><option value="activo">Activo</option><option value="inactivo">Inactivo</option><option value="pendiente">Pendiente de aprobación</option></select></div>
+            <div class="campo-tecnico"><label for="usuarioPassword">Contraseña inicial</label><input id="usuarioPassword" type="password" minlength="8" autocomplete="new-password"><small class="form-description">Mínimo 8 caracteres, mayúscula, minúscula, número y símbolo.</small></div>
             <button id="guardarUsuario" type="button">➕ Agregar usuario</button>
             <button id="cancelarEdicionUsuario" class="cancelar-edicion hidden" type="button">Cancelar edición</button>
             </div>
@@ -837,6 +871,7 @@
             <select id="reporteTecnico"><option value="todos">Todos los técnicos</option></select>
             <select id="reporteCliente"><option value="todos">Todos los clientes</option></select>
             <button id="generarReporte" type="button">🔎 Generar reporte</button>
+            <button id="generarReporteTecnico" class="btn-reporte-tecnico" type="button" aria-label="Generar PDF del técnico seleccionado">👤 PDF por técnico</button>
             <button id="exportarReporte" class="btn-exportar-reporte" type="button">📥 Exportar Excel</button>
           </div>
           <div id="resumenReporte" class="resumen-reporte"></div>
@@ -901,8 +936,37 @@
   </div>
 
   <div id="overlayEdicion" class="overlay-edicion hidden" aria-hidden="true"></div>
+  <div id="selectorAvatarModal" class="modal-confirmacion modal-selector-avatar hidden" aria-hidden="true">
+    <section class="modal-confirmacion-tarjeta modal-selector-avatar-tarjeta" role="dialog" aria-modal="true" aria-labelledby="tituloSelectorAvatar">
+      <h2 id="tituloSelectorAvatar">Personaliza tu avatar</h2>
+      <p>Selecciona una ilustración o una letra, y elige el color que más te guste.</p>
+      <div id="avatarModalPreview" class="perfil-avatar-preview avatar-modal-preview" aria-label="Vista previa del avatar">A</div>
+      <h3>Ilustraciones</h3>
+      <div id="avatarIconOptions" class="avatar-picker-grid avatar-picker-icons" role="group" aria-label="Ilustraciones"></div>
+      <h3>Iniciales</h3>
+      <div id="avatarLetterOptions" class="avatar-picker-grid avatar-picker-letters" role="group" aria-label="Letras del alfabeto español"></div>
+      <h3>Color</h3>
+      <div id="avatarColorOptions" class="avatar-picker-colors" role="group" aria-label="Colores del avatar"></div>
+      <div class="modal-confirmacion-acciones">
+        <button id="cancelarSelectorAvatar" type="button">Cancelar</button>
+        <button id="confirmarSelectorAvatar" type="button">Continuar</button>
+      </div>
+    </section>
+  </div>
 
-  <script src="app.js?v=32"></script>
+  <div id="confirmacionAccionModal" class="modal-confirmacion hidden" aria-hidden="true">
+    <section class="modal-confirmacion-tarjeta" role="alertdialog" aria-modal="true" aria-labelledby="tituloConfirmacionAccion" aria-describedby="mensajeConfirmacionAccion">
+      <div id="iconoConfirmacionAccion" class="modal-confirmacion-icono" aria-hidden="true">❔</div>
+      <h2 id="tituloConfirmacionAccion">¿Confirmas esta acción?</h2>
+      <p id="mensajeConfirmacionAccion"></p>
+      <div class="modal-confirmacion-acciones">
+        <button id="cancelarConfirmacionAccion" type="button">Cancelar</button>
+        <button id="aceptarConfirmacionAccion" type="button">Confirmar</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js?v=51"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </body>
 </html>

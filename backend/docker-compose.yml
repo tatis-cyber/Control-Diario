@@ -1,9 +1,10 @@
 services:
   app:
     build:
-      context: .
+      context: ./backend
       dockerfile: Dockerfile
-    container_name: control-diario-app
+    container_name: control-diario-trabajo-app
+    working_dir: /var/www/backend
     environment:
       DB_CONNECTION: mysql
       DB_HOST: mysql
@@ -17,13 +18,13 @@ services:
     volumes:
       - ./:/var/www
     ports:
-      - "8000:8000"
+      - "8001:8000"
     depends_on:
       - mysql
 
   mysql:
     image: mysql:8.0
-    container_name: control-diario--backend
+    container_name: control-diario-trabajo-mysql
     restart: unless-stopped
     environment:
       MYSQL_DATABASE: control_diario
@@ -31,7 +32,7 @@ services:
       MYSQL_PASSWORD: root
       MYSQL_USER: control
     ports:
-      - "3306:3306"
+      - "3307:3306"
     volumes:
       - mysql_data:/var/lib/mysql
 
